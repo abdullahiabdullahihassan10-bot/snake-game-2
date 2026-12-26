@@ -37,8 +37,8 @@ let ctx=cv.getContext("2d");
 let COLS=18, ROWS=26, box=20;
 cv.width=COLS*box; cv.height=ROWS*box;
 let snake, food, dir, nextDir, score, timer=null, speed=150, started=false;
-let soundOn=true, musicOn=false, musicTimer=null, musicStep=0;
-let melody=[523,659,784,659,523,659,784,880,784,659,523,0,523,659,784,880];
+let soundOn=true, musicOn=true, musicTimer=null, musicStep=0;
+let melody=[523,659,784,1047,784,659,523,659,784,880,1047,880,784,659,523,0,587,698,880,1047,880,698,587,698,880,1047,1175,1047,880,698,587,0];
 function beep(f,d){
   if(!soundOn) return;
   try{
@@ -53,15 +53,20 @@ function playNote(f){
   try{
     let a=new (window.AudioContext||window.webkitAudioContext)();
     let o=a.createOscillator(); o.frequency.value=f; o.type="triangle";
-    let g=a.createGain(); g.gain.value=0.08; o.connect(g); g.connect(a.destination);
-    o.start(); o.stop(a.currentTime+0.25);
+    let g=a.createGain(); g.gain.value=0.07; o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime+0.18);
   }catch(e){}
 }
+function startMusic(){
+  if(musicTimer) return;
+  musicStep=0;
+  musicTimer=setInterval(()=>{playNote(melody[musicStep%melody.length]); musicStep++;},200);
+}
+function stopMusic(){ clearInterval(musicTimer); musicTimer=null; }
 document.getElementById("sound").onclick=function(){soundOn=!soundOn; this.textContent=soundOn?"🔊":"🔇";};
 document.getElementById("music").onclick=function(){
-  musicOn=!musicOn; this.style.opacity=musicOn?"1":"0.5";
-  if(musicOn){musicStep=0; musicTimer=setInterval(()=>{playNote(melody[musicStep%melody.length]); musicStep++;},300);}
-  else{clearInterval(musicTimer); musicTimer=null;}
+  musicOn=!musicOn; this.style.opacity=musicOn?"1":"0.4";
+  if(musicOn&&started) startMusic(); else stopMusic();
 };
 function init(){
   snake=[{x:8,y:13},{x:7,y:13},{x:6,y:13}];
@@ -91,7 +96,7 @@ function step(){
   head.x=(head.x+COLS)%COLS;
   head.y=(head.y+ROWS)%ROWS;
   if(snake.some(s=>s.x===head.x&&s.y===head.y)){
-    clearInterval(timer); timer=null; beep(150,0.3);
+    clearInterval(timer); timer=null; stopMusic(); beep(150,0.3);
     document.getElementById("overlay").innerHTML="<h1>SNAKE</h1><p>Game Over — Score "+score+"<br>swipe to play again</p>";
     document.getElementById("overlay").style.display="block"; started=false;
     return;
@@ -104,7 +109,7 @@ function step(){
   } else snake.pop();
   draw();
 }
-function startGame(){ if(started) return; started=true; document.getElementById("overlay").style.display="none"; if(timer) clearInterval(timer); timer=setInterval(step,speed); }
+function startGame(){ if(started) return; started=true; document.getElementById("overlay").style.display="none"; if(timer) clearInterval(timer); timer=setInterval(step,speed); if(musicOn) startMusic(); }
 function setDir(x,y){
   if(!started){ init(); startGame(); }
   if(dir.x===-x&&dir.y===-y) return;
