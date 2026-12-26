@@ -31,14 +31,16 @@ canvas{background:#0d0d1a;border:1px solid #222;width:96vw;max-width:420px;heigh
 </div>
 <div id="topIcons"><button id="sound">🔊</button><button id="music">🎵</button></div>
 </div>
+<audio id="bgMusic" loop preload="auto" src="Huntrix%20-%20Golden%20(Lyrics)%20KPop%20Demon%20Hunters.mp3"></audio>
 <script>
 let cv=document.getElementById("game");
 let ctx=cv.getContext("2d");
 let COLS=18, ROWS=26, box=20;
 cv.width=COLS*box; cv.height=ROWS*box;
 let snake, food, dir, nextDir, score, timer=null, speed=150, started=false;
-let soundOn=true, musicOn=true, musicTimer=null, musicStep=0;
-let melody=[523,659,784,1047,784,659,523,659,784,880,1047,880,784,659,523,0,587,698,880,1047,880,698,587,698,880,1047,1175,1047,880,698,587,0];
+let soundOn=true, musicOn=true;
+let bg=document.getElementById("bgMusic");
+bg.volume=0.5;
 function beep(f,d){
   if(!soundOn) return;
   try{
@@ -48,25 +50,12 @@ function beep(f,d){
     o.start(); o.stop(a.currentTime+(d||0.1));
   }catch(e){}
 }
-function playNote(f){
-  if(!musicOn||f===0) return;
-  try{
-    let a=new (window.AudioContext||window.webkitAudioContext)();
-    let o=a.createOscillator(); o.frequency.value=f; o.type="triangle";
-    let g=a.createGain(); g.gain.value=0.07; o.connect(g); g.connect(a.destination);
-    o.start(); o.stop(a.currentTime+0.18);
-  }catch(e){}
-}
-function startMusic(){
-  if(musicTimer) return;
-  musicStep=0;
-  musicTimer=setInterval(()=>{playNote(melody[musicStep%melody.length]); musicStep++;},200);
-}
-function stopMusic(){ clearInterval(musicTimer); musicTimer=null; }
+function startMusic(){ if(musicOn){ bg.play().catch(()=>{}); } }
+function stopMusic(){ bg.pause(); bg.currentTime=0; }
 document.getElementById("sound").onclick=function(){soundOn=!soundOn; this.textContent=soundOn?"🔊":"🔇";};
 document.getElementById("music").onclick=function(){
   musicOn=!musicOn; this.style.opacity=musicOn?"1":"0.4";
-  if(musicOn&&started) startMusic(); else stopMusic();
+  if(musicOn&&started) startMusic(); else { bg.pause(); }
 };
 function init(){
   snake=[{x:8,y:13},{x:7,y:13},{x:6,y:13}];
@@ -109,7 +98,7 @@ function step(){
   } else snake.pop();
   draw();
 }
-function startGame(){ if(started) return; started=true; document.getElementById("overlay").style.display="none"; if(timer) clearInterval(timer); timer=setInterval(step,speed); if(musicOn) startMusic(); }
+function startGame(){ if(started) return; started=true; document.getElementById("overlay").style.display="none"; if(timer) clearInterval(timer); timer=setInterval(step,speed); startMusic(); }
 function setDir(x,y){
   if(!started){ init(); startGame(); }
   if(dir.x===-x&&dir.y===-y) return;
