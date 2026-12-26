@@ -36,7 +36,7 @@ let cv=document.getElementById("game");
 let ctx=cv.getContext("2d");
 let COLS=18, ROWS=26, box=20;
 cv.width=COLS*box; cv.height=ROWS*box;
-let snake, food, dir, nextDir, score, best=0, timer=null, speed=150, started=false;
+let snake, food, dir, nextDir, score, timer=null, speed=150, started=false;
 let soundOn=true, musicOn=false, musicTimer=null, musicStep=0;
 let melody=[523,659,784,659,523,659,784,880,784,659,523,0,523,659,784,880];
 function beep(f,d){
@@ -88,10 +88,8 @@ function draw(){
 function step(){
   dir=nextDir;
   let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-  if(head.x<0) head.x=COLS-1;
-  if(head.x>=COLS) head.x=0;
-  if(head.y<0) head.y=ROWS-1;
-  if(head.y>=ROWS) head.y=0;
+  head.x=(head.x+COLS)%COLS;
+  head.y=(head.y+ROWS)%ROWS;
   if(snake.some(s=>s.x===head.x&&s.y===head.y)){
     clearInterval(timer); timer=null; beep(150,0.3);
     document.getElementById("overlay").innerHTML="<h1>SNAKE</h1><p>Game Over — Score "+score+"<br>swipe to play again</p>";
